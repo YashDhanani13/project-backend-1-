@@ -13,7 +13,7 @@ export const createEmployee = async (req: Request, res: Response) => {
             organizationId: req.organizationId,
             createdBy: req.userId,
         }
-
+              
         const result = await employeeService.createEmployee(body)
         res.status(201).json({
             success: true,
@@ -57,6 +57,7 @@ export const getEmployee = async (req: Request, res: Response) => {
 
 export const updateEmployee = async (req: Request, res: Response) => {
     logger.info('Updating employee')
+    console.log("start the  update employee ")
     try {
         const id = Number(req.params.id)
 
@@ -87,6 +88,7 @@ export const updateEmployee = async (req: Request, res: Response) => {
 
 export const deleteEmployee = async (req: Request, res: Response) => {
     logger.info('Deleting employee')
+    console.log("deleer tge  employee here ")
     try {
         // const userReq = req as any
         const id = Number(req.params.id)

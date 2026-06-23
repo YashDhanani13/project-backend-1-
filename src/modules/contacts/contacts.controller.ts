@@ -3,8 +3,11 @@ import * as ContactService from './contacts.service.js'
 import logger from '../../utils/logger.js'
 import { CreateContactData, UpdateContactData } from './contacts.interface.js'
 
+
+
 export const createContact = async (req: Request, res: Response) => {
     logger.info('Creating a new contact')
+    console.log("creaere  contact are start")
     try {
         const body: CreateContactData = {
             ...req.body,
@@ -29,6 +32,7 @@ export const createContact = async (req: Request, res: Response) => {
 
 export const getContacts = async (req: Request, res: Response) => {
     logger.info('Retrieving contacts')
+    console.log("get contact ase start")
     try {
         const { search, field, value } = req.query
 

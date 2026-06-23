@@ -1,74 +1,36 @@
-import { MessageType } from '@prisma/client';
 import { Router } from 'express';
 import prisma from '../lib/prisma.js';
 import { authMiddleware } from '../auth/auth.middleware.js';
 const router = Router();
-const getAuthUser = (req) => ({
-    userId: Number(req.userId),
-    organizationId: Number(req.organizationId),
-});
-const findReceiverUserId = async (contact, currentUserId) => {
-    if (contact.userId && contact.userId !== currentUserId) {
-        return contact.userId;
-    }
-    const user = await prisma.user.findUnique({
-        where: { email: contact.email },
-        select: { id: true },
-    });
-    if (!user || user.id === currentUserId) {
-        return null;
-    }
-    return user.id;
-};
-const ensureRoomMember = async (userId, roomId, organizationId, createdBy) => {
-    await prisma.userRoom.upsert({
-        where: {
-            userId_roomId: {
-                userId,
-                roomId,
-            },
-        },
-        update: {},
-        create: {
-            userId,
-            roomId,
-            organizationId,
-            createdBy,
-        },
-    });
-};
 router.post('/', authMiddleware, async (req, res) => {
     try {
-        const { userId, organizationId } = getAuthUser(req);
-        const contactId = Number(req.body.contactId);
-        if (!contactId || Number.isNaN(contactId)) {
+        const organizationId = req.organizationId;
+        const userId = req.userId;
+        const { contactId } = req.body;
+        if (!contactId) {
             return res.status(400).json({
                 success: false,
-                message: 'Valid contactId is required',
+                message: 'contactId is required!',
             });
         }
         const contact = await prisma.contact.findFirst({
             where: {
-                id: contactId,
+                id: Number(contactId),
                 organizationId,
-            },
-            select: {
-                id: true,
-                email: true,
-                userId: true,
             },
         });
         if (!contact) {
             return res.status(404).json({
                 success: false,
-                message: 'Contact not found',
+                message: 'Contact not found!',
             });
         }
-        const otherUserId = await findReceiverUserId(contact, userId);
+        console.log('CONTACT:', contact);
+        const otherUserId = contact.userId;
         if (!otherUserId) {
             return res.status(400).json({
                 success: false,
-                message: 'Contact is not linked to another registered user',
+                message: 'Contact is not linked to a user',
             });
         }
         const canonicalKey = [userId, otherUserId]
@@ -90,25 +52,22 @@ router.post('/', authMiddleware, async (req, res) => {
                 });
             }
             catch (error) {
-                if (error.code !== 'P2002')
+                if (error.code === 'P2002') {
+                    room = await prisma.room.findUnique({
+                        where: {
+                            canonicalKey,
+                        },
+                    });
+                }
+                else {
                     throw error;
-                room = await prisma.room.findUnique({
-                    where: { canonicalKey },
-                });
+                }
             }
         }
-        if (!room) {
-            return res.status(500).json({
-                success: false,
-                message: 'Room creation failed',
-            });
-        }
-        await Promise.all([
-            ensureRoomMember(userId, room.id, organizationId, userId),
-            ensureRoomMember(otherUserId, room.id, organizationId, userId),
-        ]);
-        let conversation = await prisma.conversation.findUnique({
-            where: { roomId: room.id },
+        let conversation = await prisma.conversation.findFirst({
+            where: {
+                roomId: room.id,
+            },
             include: {
                 contact: true,
                 room: true,
@@ -118,7 +77,7 @@ router.post('/', authMiddleware, async (req, res) => {
             conversation = await prisma.conversation.create({
                 data: {
                     organizationId,
-                    contactId,
+                    contactId: Number(contactId),
                     roomId: room.id,
                     lastMessage: '',
                     createdBy: userId,
@@ -129,7 +88,7 @@ router.post('/', authMiddleware, async (req, res) => {
                 },
             });
         }
-        return res.status(200).json({
+        return res.json({
             success: true,
             data: conversation,
         });
@@ -138,23 +97,15 @@ router.post('/', authMiddleware, async (req, res) => {
         console.error('CREATE CONVERSATION ERROR:', error);
         return res.status(500).json({
             success: false,
-            message: error.message || 'Internal Server Error',
+            message: error.message,
         });
     }
-});
+}); //  get conversationn last  conversauitn this
 router.get('/', authMiddleware, async (req, res) => {
     try {
-        const { userId, organizationId } = getAuthUser(req);
+        const organizationId = req.organizationId;
         const conversations = await prisma.conversation.findMany({
-            where: {
-                organizationId,
-                room: {
-                    isDeleted: false,
-                    userRooms: {
-                        some: { userId },
-                    },
-                },
-            },
+            where: { organizationId },
             include: {
                 contact: {
                     select: {
@@ -176,20 +127,20 @@ router.get('/', authMiddleware, async (req, res) => {
             },
             orderBy: { lastMessageAt: 'desc' },
         });
-        return res.status(200).json({
-            success: true,
-            data: conversations,
-        });
+        // filter deleted rooms
+        const active = conversations.filter((c) => !c.room?.isDeleted);
+        res.json({ success: true, data: active });
     }
     catch (error) {
-        console.error('FETCH CONVERSATIONS ERROR:', error);
-        return res.status(500).json({
+        console.error('FETCH CONVERSATIONS ERROR:', error.message);
+        res.status(500).json({
             success: false,
-            message: error.message || 'Internal Server Error',
+            message: error.message,
         });
     }
 });
-export const updateConversationLastMessage = async (roomId, text, type = MessageType.TEXT) => {
+// update  conversation  : -
+export const updateConversationLastMessage = async (roomId, text, type = 'TEXT') => {
     await prisma.conversation.updateMany({
         where: { roomId },
         data: {

@@ -28,13 +28,13 @@ export const getEmployee = async (search, field, value, organizationId) => {
             { name: { contains: search, mode: 'insensitive' } },
             { email: { contains: search, mode: 'insensitive' } },
             //    { role: { contains: search, mode: "insensitive" } },
-            { phoneNumber: { contains: search, mode: "insensitive" } },
+            { phoneNumber: { contains: search, mode: 'insensitive' } },
             //   { status: { contains: search, mode: "insensitive" } },
         ];
     }
     else if (field && value) {
         // ✅ Check if field is EITHER "role" OR "status"
-        if (field === "role" || field === "status") {
+        if (field === 'role' || field === 'status') {
             ;
             where[field] = {
                 equals: value.toUpperCase(),
@@ -44,7 +44,7 @@ export const getEmployee = async (search, field, value, organizationId) => {
             ;
             where[field] = {
                 contains: value,
-                mode: "insensitive",
+                mode: 'insensitive',
             };
         }
     }
