@@ -7,7 +7,6 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 import cron from 'node-cron'
 import { rateLimit } from 'express-rate-limit'
-
 import prisma from './src/lib/prisma.js'
 import { router as authRouter } from './src/auth/auth.route.js'
 import contactsRouter from './src/modules/contacts/contacts.route.js'
@@ -15,9 +14,6 @@ import employeeRouter from './src/modules/employee/employee.route.js'
 import messageRouter from './src/socket/message.route.js'
 import { authSockets } from './src/socket/sockets.js'
 import conversationRouter from './src/socket/conversation.route.js'
-// import { destination } from 'pino'
-
-
 
 
 const app = express()

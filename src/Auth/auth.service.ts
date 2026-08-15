@@ -51,7 +51,6 @@ export const signupUser = async (payload: SignupPayload) => {
         fullName: user.fullName,
     }
 }
-// ────────────────────────────────────────────────────────────────────────────
 
 export const loginUser = async (payload: LoginPayload) => {
     const user = await prisma.user.findUnique({
@@ -86,7 +85,7 @@ export const loginUser = async (payload: LoginPayload) => {
         user: {
             userId: user.id,
             email: user.email,
-            fullName: user.fullName,
+            // fullName: user.fullName,
             organizationId: user.organizationId,
             organizationName: user.organization?.organizationName || null,
         },

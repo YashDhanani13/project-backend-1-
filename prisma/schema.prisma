@@ -218,7 +218,7 @@ model Message {
 model Conversation {
   id                 Int      @id @default(autoincrement())
   organizationId     Int
-  contactId          Int
+  contactId          Int      @unique
   roomId             Int      @unique
   createdBy          Int
 

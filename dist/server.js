@@ -14,7 +14,6 @@ import employeeRouter from './src/modules/employee/employee.route.js';
 import messageRouter from './src/socket/message.route.js';
 import { authSockets } from './src/socket/sockets.js';
 import conversationRouter from './src/socket/conversation.route.js';
-// import { destination } from 'pino'
 const app = express();
 const httpServer = createServer(app);
 // ── Security Middleware ──────────────────────────────────────────────────────

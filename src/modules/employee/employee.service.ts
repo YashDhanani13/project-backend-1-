@@ -40,7 +40,7 @@ export const getEmployee = async (
     value?: string,
     organizationId?: number
 ) => {
-    const where:  Prisma.EmployeeWhereInput = {}
+    const where: Prisma.EmployeeWhereInput = {}
 
     if (organizationId) where.organizationId = organizationId
 
@@ -49,27 +49,26 @@ export const getEmployee = async (
         where.OR = [
             { name: { contains: search, mode: 'insensitive' } },
             { email: { contains: search, mode: 'insensitive' } },
-        //    { role: { contains: search, mode: "insensitive" } },
-      { phoneNumber: { contains: search, mode: "insensitive" } },
-    //   { status: { contains: search, mode: "insensitive" } },
+            //    { role: { contains: search, mode: "insensitive" } },
+            { phoneNumber: { contains: search, mode: 'insensitive' } },
+            //   { status: { contains: search, mode: "insensitive" } },
         ]
- } else if (field && value) {
-    // ✅ Check if field is EITHER "role" OR "status"
-    if (field === "role" || field === "status") {
-      ;(where as Record<string, unknown>)[field] = {
-        equals: value.toUpperCase(),
-      }
-    } else {
-      ;(where as Record<string, unknown>)[field] = {
-        contains: value,
-        mode: "insensitive",
-      }
+    } else if (field && value) {
+        // ✅ Check if field is EITHER "role" OR "status"
+        if (field === 'role' || field === 'status') {
+            ;(where as Record<string, unknown>)[field] = {
+                equals: value.toUpperCase(),
+            }
+        } else {
+            ;(where as Record<string, unknown>)[field] = {
+                contains: value,
+                mode: 'insensitive',
+            }
+        }
     }
-  }
 
-  return prisma.employee.findMany({ where })
+    return prisma.employee.findMany({ where })
 }
-
 
 export const updateEmployee = async (
     id: number,
