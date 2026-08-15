@@ -8,7 +8,7 @@ This is the backend API for the application, built using **Node.js, Express, Typ
 - **ORM:** Prisma
 - **Database:** PostgreSQL (NeonDB / Local PostgreSQL)
 - **Validation:** Zod
-- **Authentication:** JWT (JSON Web Tokens) & bcrypt
+- **Authentication:** JWT (JSON Web Tokens) & bcrypt  
 - **Security:** Helmet, CORS
 - **Deployment:** Vercel
 
